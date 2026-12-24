@@ -1,16 +1,26 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "pluginera",
+  "title": "Plugin Era",
+  "description": "Compare Flash, Java, Shockwave and HTML5 in the Flashpoint archive. Follow games and animations by release year, platform or publisher.",
+  "category": "media",
+  "tags": [
+    "Flashpoint",
+    "Flash games",
+    "HTML5",
+    "Shockwave",
+    "Java applets",
+    "Newgrounds",
+    "Kongregate",
+    "Internet history",
+    "browser plug-ins"
+  ],
+  "icon": "gamepad-2",
+  "url": "/pluginera/",
+  "source": "https://github.com/jsdyer/pluginera",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "reference",
+    "detail": "Flashpoint Archive database snapshots from March 2024 and December 2026, grouped by release year, platform and selected publisher labels."
   }
 }

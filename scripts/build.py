@@ -93,7 +93,16 @@ def render_page(page, tool, asset_prefix):
         page = page.replace(placeholder, markup if on_coolcode else "")
     if re.search(r"\{\{[A-Z_]+\}\}", page):
         raise ValueError("Unresolved template placeholder in web/index.html")
-    return add_search_metadata(page, tool)
+    datasets = []
+    if on_coolcode and tool['id'] == 'pluginera':
+        url = 'https://coolcode.ca/pluginera/data/catalogue.json'
+        datasets.append({
+            '@type': 'Dataset', '@id': url, 'name': 'Flashpoint releases by platform and publisher',
+            'description': 'Counts by archive edition, library, release year, primary platform and selected publisher labels.',
+            'isBasedOn': 'https://download.flashpointarchive.org/archive/databases/',
+            'distribution': {'@type':'DataDownload', 'contentUrl':url, 'encodingFormat':'application/json'}
+        })
+    return add_search_metadata(page, tool, category='EducationalApplication', datasets=datasets)
 
 
 def build(root=ROOT):
