@@ -1,3 +1,4 @@
+import {showChanges} from './changes.mjs'
 import {decode,dimensions,normalize,counts,switches,urlState,tableRows,exportCSV,sum} from './model.mjs'
 
 const $=id=>document.getElementById(id)
@@ -128,6 +129,7 @@ function present(raw){
   ranks()
   coverage()
   versions()
+  showChanges(raw.transitions||[],editions,state,seek)
   const tab=el('table'),head=tab.createTHead().insertRow()
   for(const label of ['Release year',a,b])head.append(el('th',label))
   const body=tab.createTBody()
@@ -214,6 +216,7 @@ function present(raw){
  function start(){
   state=null
   act(hash())
+  if(hash().inspect==='changes')$('ledger').scrollIntoView({block:'start'})
  }
  $('app').hidden=false;$('loading').hidden=true
  for(const preset of raw.presets){

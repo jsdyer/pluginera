@@ -78,6 +78,19 @@ with sync_playwright() as pl:
         page.locator('#draw svg').click(position={'x':60,'y':100})
         expect(page.locator('#yearVal')).not_to_have_text('2000')
         fits()
+        page.goto(base+'#a=Flash&b=HTML5&year=2007&library=arcade&inspect=changes')
+        val('audit-year','2007')
+        expect(page.locator('#changes article').first).to_contain_text('3,266 → 3,965')
+        expect(page.locator('#changes article').first).to_contain_text('+473')
+        page.locator('#ledger').screenshot(path=f'browser-checks/ledger-{width}.png')
+        page.click('#forward')
+        val('yearVal','2008')
+        page.click('#rewind')
+        with page.expect_download() as saved:
+            page.click('#traceCSV')
+        with saved.value.path().open() as f:
+            assert next(csv.DictReader(f))['dated']=='473'
+        fits()
         assert not errors,errors
         page.close()
     browser.close()

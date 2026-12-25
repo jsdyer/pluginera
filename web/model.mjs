@@ -85,3 +85,27 @@ export function exportCSV(state,series,years){
     ...tableRows(series,years).map(row=>[state.edition,state.library,state.by,state.scope||'All',...row])]
   return rows.map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n'
 }
+
+// Follow game.id through grouped cells. An existing ID with an unusable
+// earlier year enters "dated" even when the platform also changed.
+export function trace(delta,editions,state,name){
+ const old=editions.find(d=>d.date===delta.from),recent=editions.find(d=>d.date===delta.to)
+ const {by,year,scope,library}=state
+ const other=by==='platform'?'publisher':'platform'
+ const matches=row=>!!row&&row.year===year&&row[by]===name&&
+   (library==='both'||row.library===library)&&(!scope||row[other]===scope)
+ const covered=e=>e.years.includes(year)&&e[by+'s'].includes(name)&&(!scope||e[other+'s'].includes(scope))
+ if(!old||!recent||!covered(old)||!covered(recent))return null
+ const result={kept:0,added:0,dated:0,movedIn:0,movedOut:0,absent:0}
+ for(const [i,j,n] of delta.pairs){
+  const from=old.entries[i],to=recent.entries[j]
+  const x=matches(from),y=matches(to)
+  if(x&&y)result.kept+=n
+  else if(y)result[i===-1?'added':!from.year?'dated':'movedIn']+=n
+  else if(x)result[j===-1?'absent':'movedOut']+=n
+ }
+ result.before=result.kept+result.absent+result.movedOut
+ result.after=result.kept+result.added+result.dated+result.movedIn
+ result.net=result.after-result.before
+ return result
+}

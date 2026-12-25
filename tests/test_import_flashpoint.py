@@ -37,3 +37,13 @@ class Extract(unittest.TestCase):
         self.db.execute("delete from game")
         with self.assertRaisesRegex(ValueError,'totals'):
             extract(self.db,self.spec,{}, {})
+
+class Matching(unittest.TestCase):
+    def test_pairs_survive_reorder_and_missing_records(self):
+        from scripts.import_flashpoint import transition
+        base = {'date':'2024','rows':[[0,0,0,0,1],[0,0,0,1999,1]]}
+        later = {'date':'2026','rows':[[0,0,0,1999,2]]}
+        pairs = transition({'one':0,'two':1},{'three':0,'one':0},base,later)
+        self.assertEqual(pairs['pairs'],[[-1,0,1],[0,0,1],[1,-1,1]])
+        with self.assertRaisesRegex(ValueError,'Unreconciled'):
+            transition({'one':0},{'one':0},base,later)

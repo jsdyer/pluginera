@@ -51,7 +51,7 @@ def materialize(cache, spec, fetch):
     return path
 
 
-def extract(conn, spec, publishers, reviewed):
+def extract(conn, spec, publishers, reviewed, index=None):
     latest = date.fromisoformat(spec['date']).year
     conn.execute('pragma trusted_schema=off')
     expected = spec['expected']
@@ -74,7 +74,12 @@ def extract(conn, spec, publishers, reviewed):
         year = year_of(release, latest)
         if not year and release:
             unusual[library] += 1
-        groups[(LIBRARIES.index(library), platform, label, year)] += 1
+        group = LIBRARIES.index(library), platform, label, year
+        groups[group] += 1
+        if index is not None:
+            if not key or key in index:
+                raise ValueError('Missing or repeated stable key')
+            index[key] = group
         if key in reviewed and year:
             title = conn.execute('select title from game where id=?', (key,)).fetchone()[0]
             if title == reviewed[key]:
@@ -87,19 +92,42 @@ def extract(conn, spec, publishers, reviewed):
             for (lib, p, n, y), count in sorted(groups.items())]
     if sum(r[-1] for r in rows) != total:
         raise ValueError('Lost entries in aggregation')
+    if index is not None:
+        positions = {group:i for i,group in enumerate(sorted(groups))}
+        for key in index:
+            index[key] = positions[index[key]]
     return dict(date=spec['date'], source=spec['url'], totals=counts, unusual=unusual,
                 platforms=platforms, publishers=names, examples=sorted(examples), rows=rows)
+
+
+def transition(left, right, before, after):
+    # Only pairs of aggregate cell indexes leave this process.
+    pairs = Counter((left[key], right.get(key, -1)) for key in left)
+    pairs.update((-1, right[key]) for key in right if key not in left)
+    for side, edition in enumerate((before, after)):
+        totals = Counter()
+        for pair, count in pairs.items():
+            if pair[side] != -1:
+                totals[pair[side]] += count
+        if totals != Counter({i:r[-1] for i,r in enumerate(edition['rows'])}):
+            raise ValueError('Unreconciled archive cells')
+    return {'from':before['date'], 'to':after['date'],
+            'pairs':[[a,b,n] for (a,b),n in sorted(pairs.items())]}
 
 
 def build(cache, fetch):
     cfg = json.loads((ROOT / 'config/edition.json').read_text())
     publishers = set(cfg['publishers'])
     reviewed = {sample['id']: sample['name'] for sample in cfg['examples']}
-    editions = []
+    editions, changes, prior = [], [], None
     for spec in cfg['snapshots']:
         path = materialize(cache, spec, fetch)
         with closing(sqlite3.connect(path.resolve().as_uri() + '?mode=ro&immutable=1', uri=True)) as db:
-            edition = extract(db, spec, publishers, reviewed)
+            current = {}
+            edition = extract(db, spec, publishers, reviewed, current)
+        if prior is not None:
+            changes.append(transition(prior, current, editions[-1], edition))
+        prior = current
         editions.append(edition)
         print(edition['date'], edition['totals'], 'other dates', dict(edition['unusual']),
               len(edition['platforms']), 'platforms', len(edition['publishers']) - 2, 'publishers',
@@ -111,6 +139,7 @@ def build(cache, fetch):
         raise ValueError('Unknown or renamed featured example')
     data = dict(libraries=LIBRARIES, presets=cfg['presets'], editions=editions,
                 columns=['libraryIndex', 'platformIndex', 'publisherIndex', 'releaseYearOrZero', 'entries'])
+    data['transitions'] = changes
     output = ROOT / 'web/data/catalogue.json'
     output.parent.mkdir(exist_ok=True)
     stage = output.with_suffix('.tmp')

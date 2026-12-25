@@ -53,6 +53,17 @@
 </section>
 <div class="row actions"><div><button id="share">Copy link</button> <button id="download">Save CSV</button></div><a id="permalink">Open this comparison ↗</a></div>
 <p id="shareInfo" role="status"></p>
+<section class="history" id="ledger" hidden>
+<div class="row"><h2>How did <span id="audit-year"></span> change years later?</h2><div><button id="rewind"></button> <button id="forward"></button></div></div>
+<p id="audit-scope"></p>
+<div id="changes"></div>
+<div class="row"><a id="traceLink">Link to this breakdown</a><button id="traceCSV">Save breakdown · CSV</button></div>
+<p>Each bar counts records entering or leaving this year and selection. Both panels use the same scale. An old record can appear on a chart for the first time when an editor adds a release year.</p>
+<details><summary>Follow the record IDs</summary>
+<p>We matched <code>game.id</code> in the two Flashpoint databases. A record that gained a usable year counts once in that row, even if other fields changed. Other moves can reflect a different year, library, platform or publisher. A missing ID can mean a deletion, merger or a new identifier. Only the labels and dates in the archive are compared.</p>
+<p id="links" class="row"></p>
+<a href="./data/catalogue.json">Paired counts · JSON</a>
+</details></section>
 <h2>What else was there in <span id="rankYear"></span>?</h2>
 <p id="rankNote"></p>
 <div class="split">

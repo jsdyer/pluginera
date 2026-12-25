@@ -176,3 +176,19 @@ footer{margin-top:32px;border-block:1px solid var(--border);border-bottom:0}
  .symbol{width:19px;margin-right:1px}
  .symbol:after{left:5px}
 }
+
+#changes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+#changes article{background:var(--night);border:1px solid var(--border);padding:clamp(12px,2vw,22px);border-radius:12px}
+#changes h3,#audit-year{color:var(--lav)}
+.delta{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;font-family:var(--mono);margin-top:12px}
+.delta b{font-size:clamp(20px,2.2vw,30px)}
+.gain,.loss{display:grid;grid-template-columns:1fr auto;gap:5px 14px;font-size:15px;margin-top:11px}
+.gain b,.loss b{font-family:var(--mono)}
+.gain b{color:var(--a)}
+.loss b{color:var(--b)}
+#changes span:last-child{grid-column:1/-1;background:#392951;height:7px;border-radius:2px;overflow:hidden}
+#changes i{display:block;height:100%;background:var(--a)}
+#changes .loss i{background:var(--b)}
+#ledger details{background:transparent;padding:0}
+#ledger h2{max-width:100%}
+@media(max-width:700px){#changes{grid-template-columns:minmax(0,1fr)}#ledger{padding:14px}}

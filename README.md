@@ -3,8 +3,14 @@
 [Compare Flash and HTML5](https://coolcode.ca/pluginera/#a=Flash&b=HTML5&year=2018&library=arcade) · [Download the counts](web/data/catalogue.json) · [Flashpoint Archive](https://flashpointarchive.org/)
 
 <!-- coolcode:guide -->
-Step back from 2018 to 2017 to see Flash and HTML5 switch places in the arcade library. Try Newgrounds and Kongregate next, then switch the archive edition to see how older release years change as records are added or corrected.
+Choose Flash and 2007 in the arcade library. The later edition has 699 more matching records. Of those entering the chart, 473 already had an ID but lacked a usable year. Follow the other changes to reconstruct both totals.
 <!-- /coolcode:guide -->
+
+## Why 2007 changed
+
+[Follow the 2007 records](https://coolcode.ca/pluginera/#a=Flash&b=HTML5&year=2007&library=arcade&inspect=changes). The 2024 edition has 3,266 dated Flash arcade records for that year. The December 2026 edition has 3,965. Exactly 3,223 IDs satisfy the selection in both. Another 248 appear only in the later edition, 473 acquired a usable year and 21 other shared IDs moved in. Of the older selection, 10 shared IDs moved out and 33 are absent from the later edition. This gives a net gain of 699. Across both libraries, 8,059 shared IDs went from an unusable year to a usable one.
+
+The importer pairs consecutive editions by exact game.id. Each transitions entry gives two dates and [earlier row index, later row index, number of IDs] triples referencing the zero-based aggregate rows in the corresponding editions. An index of -1 means the ID was absent. Both margins must reconcile to every source cell. A newly usable date takes precedence over other simultaneous changes. The selected year, library, primary platform and publisher bucket determine membership independently in each edition. A publisher bucket can cover several labels. The data cannot establish whether an absent ID was merged, renamed or removed. The year parser also allows a later year ceiling for a later edition. No launch instructions, binaries or individual ID lists are exported by the matcher.
 
 ## What the chart counts
 
